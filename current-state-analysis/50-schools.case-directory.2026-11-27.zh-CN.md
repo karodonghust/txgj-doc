@@ -102,3 +102,9 @@ owner: backend
 - `tests/integration/trial-candidate-assertions.ts`
 - `tests/unit/cases/candidate-list-client.test.ts`
 - `tests/unit/cases/p2-be-04-candidate-list-query.test.ts`
+
+## 收尾核对
+
+临时验收容器已删除；原 `tianxing-local-postgres-1` 已恢复并健康，唯一数据卷为 `tianxing-local_tianxing_postgres_data`。在原库按既有 L1 合成身份只读核对：新目录仍为 5 所，案件学校目标仍为 0。应用工作目录回到 `rebuild/schools` 的 `5a92e97`，开发服务已启动，非 Founder 本地账号登录返回 303，身份读取返回 200。原库尚未安装本票迁移；不能在当前恢复的页面上验收本票新功能。
+
+本票临时脚本、凭据文件、测试日志和基点测试副本已清理。应用仅留原有未跟踪 `ui-style-c/`；未提交或修改 `AGENTS.md`。新增实现分支没有合并。
