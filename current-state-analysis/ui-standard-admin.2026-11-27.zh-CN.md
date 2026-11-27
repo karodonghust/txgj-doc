@@ -165,3 +165,63 @@ tests/unit/audit/audit-ui.test.ts tests/unit/ui/standard.test.ts
 - 验收浏览器连接时曾显示用户已打开的无关网站；未对其操作或导航，随即改用隔离窗口的 localhost。不能把系统自动返回的已有窗口画面说成访问了本项目真实环境；交付截图仅含本地页面。
 - 本票未建一次性容器/卷，`docker volume ls` 仅 `tianxing-local_tianxing_postgres_data`。测试临时日志用完删除。AGENTS.md、ui-style-c/ 既有未跟踪文件保留不提交。
 - 等待项目负责人核对，不继续下一票，不合并、不部署。
+
+## 9. Founder 只读验收
+
+status: pass（仅本续票的只读验收与样式修正；前票既有测试失败和未执行写入仍按前文保留）
+owner: frontend
+scope: 本地合成环境四个管理页面、AGENTS.md 原样纳入版本管理、12 张截图。
+
+本节补齐前文未使用 Founder（创始人账号）留下的阅读与编辑态检查，不代表邀请、权限写入或真实邮件已验证。账号为 founder@env01.test.invalid；使用时间为 2026-11-27 **23:27:14–23:34:01**，另为手机布局重拍再次使用 **23:35:33–23:36:47**（Asia/Singapore；第二段从重新登录尝试开始计）。两段结束均执行退出；最后再次打开管理页返回登录页。负责人在这两个时段可能被登出。
+
+| 页面 | 实际阅读结果 | 打开后取消的界面 | 结果 |
+| --- | --- | --- | --- |
+| 身份与权限 | 9 位本地合成使用者、状态、员工类型、角色、更新与等级管理入口 | 邀请使用者确认框；公司电邮、昵称、等级、员工类型可见；未填写、未发送，点取消 | 通过 |
+| 员工等级 | 9 位员工；L1 全部业务、两位 L2 分别国际/本地分类、L3 指派任务、历史账号未设置等级 | 打开国际学校顾问的等级编辑卡；原有分类与状态可见，未改变选项，点取消 | 通过 |
+| 邮件设定 | 「未設定」「尚有 2 項未填寫」，系统资料默认收起 | 发件电邮与名称表单，保存不可用；未输入密钥，点取消 | 通过 |
+| 邮件范本 | 系统默认主旨、正文与固定安全说明预览 | 主旨与正文编辑框，取消、还原默认、保存按钮；仅点取消 | 通过 |
+
+没有发邀请、改等级、停用账号、保存邮件设定或范本、发送邮件。登录、退出及系统正常读取产生的会话行为不作为业务写入验收。未改权限、接口、数据库或认证机制。
+
+### 样式修正与文件
+
+- `app/(erp)/admin/access/page.tsx`：辅助文字改用统一次要文字样式；等级入口恢复常规宽度；移除单选控件重复装饰圆点。手机截图检查发现表格外层的最小内容宽度撑大页面，给该局部容器加可收缩约束，保留卡内表格横向滚动；重拍后三百九十宽度截图为 780 像素（两倍像素密度），不再撑成 1388 像素。
+- `components/access/TrialMemberPanel.tsx`：编辑卡片启用共用组件已有的编辑描边。
+- `app/(erp)/admin/email/page.tsx`、`app/(erp)/admin/email/templates/page.tsx`：状态/预览标签放在行容器中，避免被卡片布局拉满整行。
+- 根目录 `AGENTS.md`：单独提交 `921f9c0`，说明为「docs: AGENTS.md 原样纳入版本管理」；提交前后 SHA-256 均为 `3b3378f0d500d42eeea23d6cdc169cdad20d00d074c773bfbc7d3dba4d741318`。本票最新授权覆盖前文“不提交”的历史说明，从此纳入版本管理；文件正文没有改字。根目录 `ui-style-c/` 原样保留且未提交。
+
+### 本次检查
+
+- `pnpm typecheck`：通过，0 类型错误。
+- `pnpm exec eslint 'app/(erp)/admin/access/page.tsx' 'app/(erp)/admin/email/page.tsx' 'app/(erp)/admin/email/templates/page.tsx' components/access/TrialMemberPanel.tsx`：四个改动文件通过。
+- `node --test tests/unit/ui/*.test.ts`：18 通过、0 失败、0 跳过；未改测试断言。
+- `git diff --check`：通过。未重新运行前票全套业务回归、数据库测试、构建或部署；本票仅样式修正与授权的只读交互，不将前票结果冒充本次重跑。
+- 本地应用继续运行且登录页可打开。未创建临时容器、卷或测试日志；截图直接移入报告目录，下载目录无本票截图残留。`docker volume ls` 仅 `tianxing-local_tianxing_postgres_data`。没有合并、部署、触碰非本地环境或真实资料。
+
+### 截图
+
+均为浏览器原生 PNG 全页截图；桌面视口 1440、手机视口 390，像素密度 2。表格在卡内滚动；截图只含本地合成账号及本地默认配置。以下 12 张为修正后版本。
+
+![身份与权限：桌面阅读态](ui-standard-admin.2026-11-27/founder-access-read-desktop.png)
+
+![身份与权限：桌面编辑态或确认框](ui-standard-admin.2026-11-27/founder-access-edit-desktop.png)
+
+![身份与权限：手机阅读态](ui-standard-admin.2026-11-27/founder-access-read-mobile.png)
+
+![员工等级：桌面阅读态](ui-standard-admin.2026-11-27/founder-levels-read-desktop.png)
+
+![员工等级：桌面编辑态或确认框](ui-standard-admin.2026-11-27/founder-levels-edit-desktop.png)
+
+![员工等级：手机阅读态](ui-standard-admin.2026-11-27/founder-levels-read-mobile.png)
+
+![邮件设定：桌面阅读态](ui-standard-admin.2026-11-27/founder-email-read-desktop.png)
+
+![邮件设定：桌面编辑态或确认框](ui-standard-admin.2026-11-27/founder-email-edit-desktop.png)
+
+![邮件设定：手机阅读态](ui-standard-admin.2026-11-27/founder-email-read-mobile.png)
+
+![邮件范本：桌面阅读态](ui-standard-admin.2026-11-27/founder-templates-read-desktop.png)
+
+![邮件范本：桌面编辑态或确认框](ui-standard-admin.2026-11-27/founder-templates-edit-desktop.png)
+
+![邮件范本：手机阅读态](ui-standard-admin.2026-11-27/founder-templates-read-mobile.png)
