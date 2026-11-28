@@ -1,6 +1,6 @@
 # 案件流程断点修复与本地数据库重装
 
-status: partial（重装完成；代码与自动检查完成；完整浏览器链路未完成）  
+status: pass（2026-11-28 续票已完成完整本地浏览器链路；历史未完成记录保留，最新结论见第 8 节）  
 owner: backend（主代理负责源码、页面、自测与本地重装；独立 QA 只读核查）  
 日期：2026-11-28，时区 Asia/Singapore（UTC+08:00）。
 
@@ -144,3 +144,140 @@ docker start tianxing-local-postgres-1
 not_run：完整本地浏览器链路及其余截图、家长门户选校旧名浏览器核对、移动端／键盘完整验收、无试用等级历史角色结果登记、对原卷实际恢复、生产／共享环境与云部署。暂停／结案状态结果登记未独立完成浏览器验收。自动测试为辅助证据，不能推断这些范围通过。
 
 远程自动部署配置：未能确认。此次无合并到 main、无部署；本地构建已明确跳过非本地迁移钩子。修复无数据库迁移，78 源基线保持。
+
+
+## 8. 续票：合并、固定本地密码与完整浏览器验收
+
+本节为最新结论，取代第 5、7 节关于完整浏览器链路未完成的状态；前文保留历史事实。owner: backend（主代理写入、自测；独立 QA 只读审阅）。
+
+### 8.1 分支与账号（已核实）
+
+- fetch 后确认 `origin/codex/integrate-case-dir-l2` 为 `9d7ef6e`，无冲突以 `--no-ff --no-edit` 合入 `rebuild/schools`；合并提交 `257918f4e753d58db4056f65db6d3cd9c6d608aa`，已推送。
+- 修复分支新增提交 `e60cea1`，已推送；修复及报告分支没有合并。
+- 九个本地合成账号均由官方 `db:provision:local-identity --rotate` 重设为票据约定固定密码，并逐个实际登录返回 303 到相应工作页、退出返回 303。首次未带 rotate 的调用被工具拒绝且回滚；随后使用官方轮换选项成功。
+- Founder 仅登录／退出，没有读取业务页：2026-11-28 **10:20:37.061–10:20:37.289（UTC+08:00）**。本节完整业务链路不使用 Founder。
+- 九账号全部验证通过后，已删除仓库外的 `local-login-password.txt`。证据为备份目录 `login-fixed-checks.json`，不含密码。原卷备份及不完整导出均保留。
+
+### 8.2 工具与验收过程（已核实）
+
+使用仓库现有 `playwright-core 1.55.0`，`channel: chrome` 驱动已安装 Chrome；没有安装依赖或下载浏览器。业务页面仅访问 localhost；浏览器上下文拦截非 localhost/127.0.0.1 请求。驱动辅助脚本及合成邀请文件位于 `/tmp/txgj-case-flow-browser-20261128/`，未提交。主链路在持久化 Node 执行环境逐步驱动，按实际页面读取定位控件；不是一次无人工调整的回放脚本。
+
+工具绕过：原生 Chrome 菜单控制的问题以 `selectOption` 解决。包的 ESM 入口加载失败，改用 `createRequire` 加载已有 CommonJS 入口；部分表单标签定位不匹配，改按实际 select 顺序或既有 id 定位。点击后等待页面状态再截图，不用数据库写入替代 UI 操作。
+
+完整链路：国际 L2 建立新合成学生／监护人 → 建案并指派自己为主要顾问 → 填完背景必填项并完成背景收集 → 从新目录选择“合成目录学校1”并设置申请截止时间 → 提交候选名单 → L1 批准 → L2 代录家长确认 → 申请目标及自动申请任务 → 接受任务、填写提交和清单证据、完成提交 → 登记面试邀请、自动派生面试支援任务 → 登记录取结果 → L2 签发家长只读入口 → L1 将目录名称改为“合成目录学校1－选校后改名” → 独立无内部登录上下文进入家长门户，仍显示“合成目录学校1 · 已錄取”，随后退出。
+
+同分钟确认：审核与家长决定均为 10:25。将默认时间截到分钟后提交，页面显示“家長確認時間不能早於這份名單的審核通過時間，請核對後再提交。”；恢复默认毫秒时间 `10:25:53.322` 后成功确认，未放宽数据库约束。
+
+面试邀请要求安全文件：通过文件登记和上传页面上传纯合成 PNG，实际完成本地扫描并可使用后再选择为邀请凭证。先尝试 TXT 被页面按允许类型拒绝，改为受支持 PNG；没有绕过扫描或直接改库。登记文件名为“合成面試邀請1128.pdf”，上传的实际内容类型为 PNG，不代表真实外部申请。
+
+### 8.3 发现及修复的网站断点
+
+1. 本地 `.env.local` 缺少门户签名配置，返回 503。补齐本机签名配置并重启，值不写入日志、报告、Git。它不是账号密码。敏感操作的重新认证过期返回 401，通过正常重新登录恢复。
+2. 当前 L2 主要顾问被旧 `advisor` 角色检查拒绝签发。依据 BR-060（Guardian Portal 核心边界）、BR-063（Guardian Portal 授权）及 BR-015（试用等级与授权），允许 `advisor/l1/l2` 作为候选调用角色；数据库仍要求本案当前主要顾问，L1 不是因为等级就能给他人案件签发。
+3. 内部签发、幂等重放、公开兑换和已有会话读取均实时核验试用成员、有效角色绑定和案件类别；分类撤销、停用、降级或主要顾问变更后拒绝。未登记过试用体系的历史顾问沿用原路径；已登记但停用的成员不回退旧权限。分类通过 Cases 读取端口提供，未跨模块直读私有表。
+
+本次新增源码范围仅六个文件：`modules/cases/application/portal-read-port.ts`、`modules/cases/infrastructure/postgresql-portal-read-adapter.ts`、`modules/external-portal/application/service.ts`、`modules/external-portal/infrastructure/postgresql-repository.ts`、`tests/integration/portal-repository-contract.test.ts`、`tests/unit/portal/service.test.ts`。无新迁移。
+
+独立 QA 只读复核未发现阻止交付的新增越权问题。现存限制：部分 `PORTAL_CONTEXT_MISMATCH` 拒绝仍被内部路由呈现为 503；拒绝仍有效，但提示不够准确，本票未扩改此错误映射。
+
+### 8.4 最终验证与前后对比
+
+| 检查 | 上轮结果 | 本轮最终结果 |
+| --- | --- | --- |
+| CRM／cases／documents／tasks／notifications 回归，同第 6 节命令 | 417 通过、9 既有失败、1 跳过 | 相同；无新增失败 |
+| 第 6 节 cases／portal 范围，加 `tests/integration/portal-repository-contract.test.ts` | 原范围 116 通过 | 扩展范围 127 通过 |
+| `tests/integration/one-role-baseline-postgresql.test.ts` | 2 通过 | 真实临时 PostgreSQL 2 通过 |
+| `pnpm typecheck` | 通过 | 通过 |
+| 本地构建，第 6 节方式，GIT_SHA=e9ab41b、NEXT_DEPLOYMENT_ID=local-case-flow-browser | 通过 | 通过，远端迁移钩子跳过 |
+| 完整本地浏览器链路 | 未完成 | 通过，含同分钟确认及目录改名后的门户旧名 |
+
+新增门户拒绝／重放场景使用模拟数据库 runner 的契约测试，不能声称它们全部在真实 PostgreSQL 上逐项演练；真实数据库套件与实际浏览器成功链路是独立证据。中途测试 fixture 未支持新增查询及 TypeScript 字面量类型过窄已修正，最终无新增失败。日志留在本机临时目录。
+
+本轮 Local Dev accepted 仅指上述指定桌面业务链路。not_run：移动端／完整键盘验收、所有历史角色的结果登记、暂停／结案状态的独立浏览器验收、真实 PostgreSQL 中逐项撤权场景、对原卷恢复、共享／生产／云部署。没有将修复合入集成分支。结束后的开发服务按本票恢复到 `rebuild/schools` 的 `257918f`，因此默认运行版本不包含本修复分支。
+
+### 8.5 每步实际截图
+
+**L2 建学生**
+
+![L2 建学生](30-cases.flow-fixes.2026-11-28/01-student.png)
+
+**L2 建案成功**
+
+![L2 建案成功](30-cases.flow-fixes.2026-11-28/02-case.png)
+
+**新目录选校**
+
+![新目录选校](30-cases.flow-fixes.2026-11-28/03-directory-selection.png)
+
+**提交候选名单**
+
+![提交候选名单](30-cases.flow-fixes.2026-11-28/04-candidate-submitted.png)
+
+**L1 审核通过**
+
+![L1 审核通过](30-cases.flow-fixes.2026-11-28/05-l1-approved.png)
+
+**同分钟过早时间提示**
+
+![同分钟过早时间提示](30-cases.flow-fixes.2026-11-28/06a-confirm-time-rejected.png)
+
+**带毫秒的确认时间**
+
+![带毫秒的确认时间](30-cases.flow-fixes.2026-11-28/06b-confirm-time-precise.png)
+
+**家长确认及自动申请任务**
+
+![家长确认及自动申请任务](30-cases.flow-fixes.2026-11-28/06c-confirmed.png)
+
+**申请目标及提交入口**
+
+![申请目标及提交入口](30-cases.flow-fixes.2026-11-28/07-application-target.png)
+
+**申请提交证据**
+
+![申请提交证据](30-cases.flow-fixes.2026-11-28/08a-application-evidence.png)
+
+**申请任务完成**
+
+![申请任务完成](30-cases.flow-fixes.2026-11-28/08b-application-completed.png)
+
+**学校申请已提交**
+
+![学校申请已提交](30-cases.flow-fixes.2026-11-28/08c-application-submitted.png)
+
+**合成邀请扫描通过**
+
+![合成邀请扫描通过](30-cases.flow-fixes.2026-11-28/09a-invitation-clean.png)
+
+**面试邀请表单**
+
+![面试邀请表单](30-cases.flow-fixes.2026-11-28/09b-interview-input.png)
+
+**面试登记成功**
+
+![面试登记成功](30-cases.flow-fixes.2026-11-28/09c-interview-saved.png)
+
+**派生面试支援任务**
+
+![派生面试支援任务](30-cases.flow-fixes.2026-11-28/10-derived-tasks.png)
+
+**录取结果登记**
+
+![录取结果登记](30-cases.flow-fixes.2026-11-28/11a-result-form.png)
+
+**录取结果已保存**
+
+![录取结果已保存](30-cases.flow-fixes.2026-11-28/11b-result-saved.png)
+
+**已签发入口，原始密钥已清除**
+
+![已签发入口，原始密钥已清除](30-cases.flow-fixes.2026-11-28/12-portal-grant.png)
+
+**L1 修改目录名称**
+
+![L1 修改目录名称](30-cases.flow-fixes.2026-11-28/13-directory-renamed.png)
+
+**门户保留选校时校名**
+
+![门户保留选校时校名](30-cases.flow-fixes.2026-11-28/14-portal-pinned-name.png)
+
