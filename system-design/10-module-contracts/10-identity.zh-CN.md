@@ -98,7 +98,7 @@ Access 负责判断谁可以发起邀请或禁用账号；Identity 负责确保�
 | 申请入口 | 页面 `/login/forgot`，表单 `POST /api/v1/auth/password-resets`，`application/x-www-form-urlencoded`，字段只有 `email` |
 | 申请结果 | 一律 303 跳到 `/login/forgot?sent=1`，不透露账号是否存在、是否停用。只有已激活且未停用的账号才真正发信 |
 | 凭证 | 高熵 opaque secret，格式 `v1.` 开头，数据库只存 hash；有效 30 分钟，只能用一次；新申请会作废同账号之前未用的凭证 |
-| 邮件 | 经 Resend 发送，模板 `password_reset`，链接 `/login/reset#token=<凭证>`（凭证放在 `#` 后，不进服务器日志）；可在邮件模板页编辑 |
+| 邮件 | 经 Resend 发送，模板 `password_reset`，链接 `/login/reset#token=<凭证>`（凭证放在 `#` 后，不进服务器日志）。两个模板都可在邮件模板页编辑：`GET/PUT /api/v1/email/templates/password-reset` 与 `/password-changed`，请求和响应格式与现有 `/internal-user-invitation` 相同，`template_kind` 分别为 `password_reset`、`password_changed`。邮件固定文字为中文 |
 | 限流 | 同一邮箱每小时最多 3 次，同一 IP 每小时最多 20 次；超出仍返回同一结果，只是不发信 |
 | 重设入口 | 页面 `/login/reset` 读取 `#token` 后立即从地址栏移除；表单 `POST /api/v1/auth/password-reset-completions`，字段 `reset_credential`、`password`、`password_confirmation` |
 | 密码规则 | 与邀请激活相同（8–256 字符，两次一致） |
