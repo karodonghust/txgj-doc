@@ -84,8 +84,27 @@ flowchart LR
 | `revokeSession` | 当前 User 登出或安全操作 | 立即撤销指定 Session |
 | `revokeAllSessions` | Access 授权的账号禁用/安全操作 | 提升 identity/session version，使旧 Session 全部失效 |
 | `disableUser` | Access 的成员管理用例 | 禁用登录身份并撤销全部 Session |
+| `requestPasswordReset` | 登录页「忘记密码」 | 对有效的邮箱登录账号生成一次性重设凭证并发邮件；无论账号是否存在都返回同一结果 |
+| `completePasswordReset` | 重设密码页 | 校验凭证后设置新密码，作废该账号全部 Session 和其他未用凭证 |
 
 Access 负责判断谁可以发起邀请或禁用账号；Identity 负责确保身份状态变化本身安全、幂等并可审计。Identity 的账号管理命令只通过 server-only port 提供给 Access onboarding 用例，Route Handler 不得绕过 Access 直接调用。
+
+### 6.1 忘记密码（2026-12-03 项目负责人决定，上线必需）
+
+上线使用 `internal-email` 登录（邮箱 + 密码，Session 存 PostgreSQL），不使用 Cognito。两步验证放到上线后。忘记密码按以下约定实现，沿用邀请激活的链接与表单方式。
+
+| 步骤 | 约定 |
+| --- | --- |
+| 申请入口 | 页面 `/login/forgot`，表单 `POST /api/v1/auth/password-resets`，`application/x-www-form-urlencoded`，字段只有 `email` |
+| 申请结果 | 一律 303 跳到 `/login/forgot?sent=1`，不透露账号是否存在、是否停用。只有已激活且未停用的账号才真正发信 |
+| 凭证 | 高熵 opaque secret，格式 `v1.` 开头，数据库只存 hash；有效 30 分钟，只能用一次；新申请会作废同账号之前未用的凭证 |
+| 邮件 | 经 Resend 发送，模板 `password_reset`，链接 `/login/reset#token=<凭证>`（凭证放在 `#` 后，不进服务器日志）；可在邮件模板页编辑 |
+| 限流 | 同一邮箱每小时最多 3 次，同一 IP 每小时最多 20 次；超出仍返回同一结果，只是不发信 |
+| 重设入口 | 页面 `/login/reset` 读取 `#token` 后立即从地址栏移除；表单 `POST /api/v1/auth/password-reset-completions`，字段 `reset_credential`、`password`、`password_confirmation` |
+| 密码规则 | 与邀请激活相同（8–256 字符，两次一致） |
+| 成功 | 设置新密码、作废该账号全部 Session、标记凭证已用，303 跳到 `/login?reset=1`；不自动登录。另发一封模板 `password_changed` 的通知信 |
+| 失败 | 303 跳回 `/login/reset?error=<code>`：`invalid_link`（凭证无效、过期、已用或账号停用）、`password`（密码不符规则或两次不一致）、`service_unavailable` |
+| 审计 | 申请（含被限流）、重设成功和失败写安全审计，不记录邮箱原文、凭证或密码 |
 
 ## 7. 发布的事实
 
@@ -132,6 +151,7 @@ Access 负责判断谁可以发起邀请或禁用账号；Identity 负责确保�
 | `local-synthetic` | 确定性合成内部账号 | 只能连接本地 PostgreSQL，不可进入生产构建 |
 | `database-test` | 隔离测试账号 verifier | 只能用于明确测试环境，不显示角色选择器 |
 | `production-aws` | Cognito User Pool / OIDC adapter | 只证明身份；业务权限仍由 Access 服务端判断 |
+| 生产（阿里云香港，2026-12-03 起） | `internal-email`：邮箱 + 密码，Session 存 PostgreSQL | 取代 Cognito；见 §6.1；两步验证上线后补 |
 
 不同环境实现同一个 Identity application port，不能把 mock 或 local adapter 静默带入 production-aws。
 
