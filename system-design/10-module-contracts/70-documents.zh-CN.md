@@ -226,7 +226,7 @@ Application Assignee 的访问必须同时满足：
 - 每次读写重验 organization、actor、Case、SchoolTarget 用途、Document、active Version 和 expected version。
 - 任何文件内容在扫描 clean 前都不能离开隔离处理链路。
 - DocumentVersion 内容、对象 identity、checksum 和扫描历史不可改写。
-- 私有对象存储默认拒绝公开访问；生产文件内容存放在 Cloudflare R2 亚太区（APAC），只覆盖文件内容本身，依据为[安全控制第 10 节文件对象存储例外](../40-permissions-security/20-security-controls.zh-CN.md#10-香港数据边界与运行模式)。文件 metadata、版本、状态、权限和 Audit 仍按香港边界。
+- 私有对象存储默认拒绝公开访问；生产文件内容存放在阿里云 OSS 中国香港（`cn-hongkong`），扫描使用阿里云云安全中心，依据为[安全控制第 10 节文件对象存储例外](../40-permissions-security/20-security-controls.zh-CN.md#10-香港数据边界与运行模式)。文件 metadata、版本、状态、权限和 Audit 同在香港边界。
 - 数据库 RLS、最小权限和应用授权必须同时存在；任一层不能替代其他层。
 - 旧 Primary Advisor/Assignee binding 被撤销后，即使同一用户另有 active role，也不能继承旧文件权限。
 - 日志、错误、通知和 outbox 不得泄露 PII、文件内容、私有 URL、对象键、token 或扫描原始输出。

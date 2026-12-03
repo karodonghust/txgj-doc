@@ -299,10 +299,10 @@ Worker entrypoint
 | --- | --- | --- |
 | `local-synthetic` | 本地 PostgreSQL、LocalStack、ClamAV、确定性合成数据 | 只证明 Local Dev |
 | `test-database` | 明确测试数据库和测试依赖 | 只用于隔离验证，不代表生产 |
-| `production-aws` | 批准的香港 AWS/Cognito/RDS/Queue adapter；文件内容对象存储为 Cloudflare R2 亚太区（[安全控制 §10 文件对象存储例外](../40-permissions-security/20-security-controls.zh-CN.md)） | 任何 mock/local/preview adapter 都使启动失败 |
+| `production-aws` | 批准的香港 AWS/Cognito/RDS/Queue adapter；文件内容存储为阿里云 OSS 中国香港，扫描为阿里云云安全中心（[安全控制 §10 文件存储与扫描](../40-permissions-security/20-security-controls.zh-CN.md#10-香港数据边界与运行模式)） | 任何 mock/local/preview adapter 都使启动失败 |
 
 - composition root 显式选择模式和 adapter；未配置、组合不完整或依赖错误时 fail closed。
-- 禁止自动回退到 memory、JSON、preview、mock、legacy API、其他 region 或开发凭证；R2 亚太区是唯一批准的非香港位置，只限文件内容。
+- 禁止自动回退到 memory、JSON、preview、mock、legacy API、其他 region 或开发凭证。
 - runtime readiness 只返回受控 dependency code，不返回 hostname、连接串、bucket、queue、账号或 secret。
 - Local、Vercel/Preview 和 AWS Production 证据分别记录，不能互相替代。
 

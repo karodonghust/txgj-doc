@@ -12,7 +12,7 @@ Owner：`backend`
 
 ## 范围
 
-- 由 Backend 实现 Cognito/RDS/文件对象存储（Cloudflare R2 亚太区，见安全控制 §10 例外）/Queue/KMS/telemetry 所需 server adapter 与配置 schema；Platform Operations 不修改这些源码。
+- 由 Backend 实现 Cognito/RDS/文件对象存储（阿里云 OSS 中国香港）/文件扫描（阿里云云安全中心，见安全控制 §10）/Queue/KMS/telemetry 所需 server adapter 与配置 schema；Platform Operations 不修改这些源码。
 - `production-aws` 启动时强制批准区域和 adapter kind，拒绝 local/mock/preview/cloud-synthetic/legacy。
 - 显式 `cloud-synthetic` fake adapter 只用于 Local UI/API 联调，返回结果和 evidence 必须为 `simulated`。
 - 对 provider 错误做稳定 code/allowlist 映射，不记录 connection string、bucket、queue、object key、credential 或原始响应。
