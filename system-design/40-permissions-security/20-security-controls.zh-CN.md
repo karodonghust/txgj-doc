@@ -151,9 +151,9 @@
 | --- | --- |
 | `local-synthetic` | 只能证明本地开发闭环，不得进入生产构建 |
 | `test-database` | 只使用隔离测试数据和依赖 |
-| `production-aws` | 只允许批准的香港生产 adapters，检测到 mock/local/preview/legacy 即启动失败 |
+| `production-aws` | 只允许批准的香港生产 adapters，文件内容按本节例外使用 R2 亚太区；检测到 mock/local/preview/legacy 即启动失败 |
 
-未配置、依赖不可用或区域不符合时 fail closed；不能静默使用 memory、JSON、preview、mock、其他 region 或开发凭证。
+未配置、依赖不可用或区域不符合时 fail closed；不能静默使用 memory、JSON、preview、mock、其他 region 或开发凭证（R2 亚太区文件例外除外）。
 
 ## 11. 本模块待确认内容
 

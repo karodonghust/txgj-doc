@@ -189,7 +189,7 @@ Shared 可以提供 server-only transaction runner，但必须满足：
 | --- | --- | --- |
 | `local-synthetic` | 本地 PostgreSQL、LocalStack、ClamAV、合成数据 | Local Dev |
 | `test-database` | 隔离测试数据库和测试依赖 | 测试环境 |
-| `production-aws` | 批准的香港 AWS/Cognito/RDS/S3/Queue adapter | 生产部署 |
+| `production-aws` | 批准的香港 AWS/Cognito/RDS/Queue adapter；文件内容对象存储为 Cloudflare R2 亚太区（[安全控制 §10 文件对象存储例外](../40-permissions-security/20-security-controls.zh-CN.md)） | 生产部署 |
 
 - composition root 缺配置、依赖不可用或组合不完整时 fail closed。
 - 禁止静默回退到 memory、JSON、preview、mock、legacy API、其他 region 或开发凭证。

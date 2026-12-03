@@ -16,7 +16,7 @@ Owner：`platform-operations`
 
 ## 获批后的范围
 
-- 连接 Backend 已批准的 `production-aws` adapters，配置 Cognito、RDS PostgreSQL、S3、Queue、KMS、日志、告警和备份环境。
+- 连接 Backend 已批准的 `production-aws` adapters，配置 Cognito、RDS PostgreSQL、Cloudflare R2（亚太区，仅文件内容）、Queue、KMS、日志、告警和备份环境。
 - 强制 `ap-east-1`，拒绝 local/mock/preview/cloud-synthetic/legacy/其他区域。
 - 生产 migration dry-run/执行、兼容前一应用镜像、forward corrective migration 和 deployment rollback。
 - 隔离数据库及 Document 恢复演练，验证 RPO/RTO、RLS、Audit、版本、对象链接和租户边界。
