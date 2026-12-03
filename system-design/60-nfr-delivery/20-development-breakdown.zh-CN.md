@@ -183,7 +183,7 @@
 
 ### OPS-03：Production AWS 环境、恢复与区域证据（暂缓）
 
-- 范围：连接 Backend 已批准 adapters，执行香港 AWS/Cognito/RDS/S3/Queue/logging 环境、IAM、备份和恢复验证。
+- 范围：连接 Backend 已批准 adapters，执行香港 AWS/Cognito/RDS/Queue/logging 环境、IAM、备份和恢复验证；文件内容使用阿里云 OSS 中国香港，扫描使用阿里云云安全中心（见安全控制 §10）。
 - 当前状态：没有真实云环境时不执行；可以先保留接口和配置结构，但不得声称已接通。
 - 验收：production-aws 启动拒绝 local/mock/preview/cloud-synthetic/legacy；真实环境具备后再记录区域、权限、备份和恢复证据。
 - 前置：P0–P5 本地验收通过；本票据不代表已部署或已通过。

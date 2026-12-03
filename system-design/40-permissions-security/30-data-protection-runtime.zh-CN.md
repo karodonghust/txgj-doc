@@ -17,7 +17,7 @@
 2. 备份、恢复和灾备不能破坏软删除、审计和租户边界；
 3. Local、Test、Preview、Production 的安全证据必须分开验证。
 
-RPO/RTO、自动备份和演练频率已在[非功能基线第 5 节](../60-nfr-delivery/10-nfr-baseline.zh-CN.md)冻结；具体 S3 bucket、价格和客户长期业务 retention 年限仍须在 P6 生产部署时以真实环境和业务决定验证。retention 未配置时继续 fail closed。
+RPO/RTO、自动备份和演练频率已在[非功能基线第 5 节](../60-nfr-delivery/10-nfr-baseline.zh-CN.md)冻结；具体 OSS bucket、扫描服务价格和客户长期业务 retention 年限仍须在 P6 生产部署时以真实环境和业务决定验证。retention 未配置时继续 fail closed。
 
 ## 2. 数据保留矩阵
 
@@ -63,7 +63,7 @@ active
 
 备份必须满足：
 
-- 位于批准的香港生产数据边界；
+- 位于批准的香港生产数据边界（文件内容及其备份位于阿里云 OSS 中国香港，见[安全控制 §10](20-security-controls.zh-CN.md#10-香港数据边界与运行模式)）；
 - 传输中和静态加密；
 - 使用独立最小权限的备份身份，不与应用写入身份混用；
 - 记录备份版本、时间、来源环境、校验结果和恢复测试关联 ID；

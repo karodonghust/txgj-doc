@@ -58,7 +58,7 @@
 Production 只有全部为 `passed` 才能 go：
 
 - `production-aws` 拒绝 local/mock/preview/cloud-synthetic/legacy adapter；
-- Cognito、RDS、S3、Queue、KMS、日志和备份均提供 `ap-east-1` 运行证据；
+- Cognito、RDS、Queue、KMS、日志和备份均提供 `ap-east-1` 运行证据；文件存储提供阿里云 OSS `cn-hongkong` bucket 私有、服务端加密、无跨区复制、RAM 子账号最小权限、密钥仅在服务器配置的运行证据，以及云安全中心 OSS 文件检测已开通、隔离文件扫描前不可下载的证据；
 - 生产 migration dry-run、执行计划、兼容旧应用镜像和 forward corrective migration 路径已评审；
 - 隔离恢复演练满足数据库与 Document 的 RPO/RTO，并通过 RLS/Audit/版本/租户校验；
 - 安全、隐私、性能、告警、dead-letter、审计和访问撤销验收通过；
