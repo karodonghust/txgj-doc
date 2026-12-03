@@ -55,7 +55,7 @@ flowchart TB
 
   Outbox --> NotifyWorker[站内通知 Worker]
   Outbox --> DocumentWorker[文件处理 Worker]
-  DocumentWorker --> Scanner[ClamAV 扫描]
+  DocumentWorker --> Scanner[阿里云云安全中心扫描]
   DocumentWorker --> Object
 
   Snapshot[已验证学校快照] --> Schools[Schools 模块]
@@ -199,7 +199,23 @@ flowchart LR
 - `local-synthetic`：Node 22、PostgreSQL 17、LocalStack、ClamAV 和确定性合成数据。
 - `production-aws`：只允许香港生产适配器，发现本地或 mock 适配器时启动失败。
 - 运行时组合必须显式配置并 fail closed，禁止自动回退到 JSON、memory、mock 或 legacy 数据源。
-- 本地通过只证明 Local Dev；AWS 生产仍需独立部署和验收证据。
+- 本地通过只证明 Local Dev；生产仍需独立部署和验收证据。
+
+### 9.1 生产托管（2026-12-03 项目负责人决定）
+
+为保 2026-12-10 上线，生产改用阿里云香港，取代原 AWS 香港方案：
+
+| 组件 | 原 AWS 设计 | 现决定 |
+| --- | --- | --- |
+| 应用 | ECS/Fargate `ap-east-1` | 阿里云香港一台云服务器，运行 Next.js 应用和后台 Worker |
+| 数据库 | RDS PostgreSQL Multi-AZ | 同一台服务器上的 Docker PostgreSQL 17，不对公网开放 |
+| 文件 | S3 + KMS | 阿里云 OSS `cn-hongkong`，见[安全控制 §10](40-permissions-security/20-security-controls.zh-CN.md#10-香港数据边界与运行模式) |
+| 扫描 | SQS + ClamAV | PostgreSQL 队列 + 阿里云云安全中心（扫描地点暂未确认，同上） |
+| 备份 | RDS 自动备份 | 数据库定时备份存入 OSS 香港；具体频率和恢复演练在部署票里定 |
+
+- 单机部署没有自动故障切换，原 Multi-AZ 的 RPO/RTO 目标需在部署票中按单机重新确认。
+- 登录身份服务（原 Cognito）、服务器规格、域名和证书仍待决定。
+- 生产环境尚未准备，目前不执行任何部署。其他文档中的 `production-aws`、`ap-east-1` 等写法是旧方案；在逐篇更新前，与本节冲突时以本节为准。
 
 ## 10. 总体架构决策
 
