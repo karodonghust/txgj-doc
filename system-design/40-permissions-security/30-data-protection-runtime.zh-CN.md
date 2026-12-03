@@ -17,7 +17,7 @@
 2. 备份、恢复和灾备不能破坏软删除、审计和租户边界；
 3. Local、Test、Preview、Production 的安全证据必须分开验证。
 
-RPO/RTO、自动备份和演练频率已在[非功能基线第 5 节](../60-nfr-delivery/10-nfr-baseline.zh-CN.md)冻结；具体 S3 bucket、价格和客户长期业务 retention 年限仍须在 P6 生产部署时以真实环境和业务决定验证。retention 未配置时继续 fail closed。
+RPO/RTO、自动备份和演练频率已在[非功能基线第 5 节](../60-nfr-delivery/10-nfr-baseline.zh-CN.md)冻结；具体 R2 bucket、价格和客户长期业务 retention 年限仍须在 P6 生产部署时以真实环境和业务决定验证。retention 未配置时继续 fail closed。
 
 ## 2. 数据保留矩阵
 

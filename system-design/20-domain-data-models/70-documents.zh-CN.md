@@ -133,7 +133,7 @@ scanning -> scan_failed -> scanning      （有界重试）
 | `organization_id` | 是 | 已有 | 所属 Organization 和 RLS 边界 |
 | `document_id` | 是 | 已有 | 所属 Document；版本不能脱离 Document 存在 |
 | `upload_generation` | 是 | 已有（migration `035`） | 同一 Document 内单调递增的上传代次，防止旧上传覆盖新上传 |
-| `object_storage_region` | 是 | 已有 | 固定为香港批准区域 `ap-east-1` |
+| `object_storage_region` | 是 | 已有 | 生产环境固定为 R2 位置提示 `apac`（文件内容例外，见安全控制第 10 节）；本地 fake 使用显式本地值。值与运行配置不符时 fail closed |
 | `object_bucket` | 是 | 已有 | 私有对象存储 bucket；不返回普通查询或日志 |
 | `object_key` | 是 | 已有 | opaque key：只由 Document UUID 和 Version UUID 组成，不含姓名、学校名或文件名 |
 | `object_version_id` | 条件必填 | 已有 | pending_upload 时为空；对象存储收据确认后绑定且不可改写 |
