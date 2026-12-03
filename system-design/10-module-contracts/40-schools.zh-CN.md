@@ -144,6 +144,22 @@ Cases 创建 SchoolTarget 时取得 `SchoolReferencePin`：schoolId、snapshotId
 
 所有命令都必须幂等，使用 expected version，并与 AuditEvent、Outbox 和 Idempotency result 原子提交。
 
+### 9.1 学校顾问备注（BR-051 v73）
+
+备注由 Schools 模块拥有，单独存表（例如 `schools_directory_notes`），按 organization 隔离（RLS）。字段：`id`、`organization_id`、`school_id`（新目录学校）、`author_user_id`、`body`（1–2000 字，纯文本）、`pinned`、`created_at`、`updated_at`、`edited_at`（只在正文被修改时写入）、`deleted_at`、`deleted_by_user_id`、`record_version`。不进入 `schools_directory_history`、字段模式、未填统计、爬虫与招生流程；爬虫和导入代码不得引用该表。
+
+| 接口 | 请求 | 返回与规则 |
+| --- | --- | --- |
+| `GET /api/v1/school-directory/{schoolId}/notes` | — | `{ items, can_create, pinned_limit }`；`items` 先置顶、后按 `created_at` 从新到旧，不含已删除；每项 `{ id, body, pinned, author_display_name, created_at, edited_at, record_version, can_edit, can_delete, can_pin }`，`author_display_name` 为员工昵称，昵称缺失才用邮箱 |
+| `POST /api/v1/school-directory/{schoolId}/notes` | `{ body }`，需 `Idempotency-Key` | 返回新建项（同上结构）；正文去掉首尾空白后为空或超过 2000 字返回 `VALIDATION_FAILED` |
+| `PATCH /api/v1/school-directory/{schoolId}/notes/{noteId}` | `{ expected_record_version }` 加上 `body` 或 `pinned` 其中之一，需 `Idempotency-Key` | 返回更新后的项。改正文只限作者；置顶限作者或 Founder；置顶已达 3 条返回 `NOTE_PIN_LIMIT`（409）；版本不符返回 `STALE_VERSION` |
+| `DELETE /api/v1/school-directory/{schoolId}/notes/{noteId}` | `{ expected_record_version }`，需 `Idempotency-Key` | `{ id, deleted: true }`；限作者或 Founder；软删除，写 `deleted_at` 与删除人 |
+
+- 权限：读取和新增要求 `school_directory.manage`（Founder／L1／L2／L3），与学校目录一致；`can_*` 由服务端按当前用户计算，界面只据此显示按钮，服务端仍逐次校验。
+- 学校不存在或不在本组织返回 404；备注不属于该学校返回 404。
+- 审计：新增、修改、置顶、取消置顶、删除各写一条，记录操作人、学校、备注 id 和动作，不记录正文。
+- 门户、外包任务视图、导出和通知不得读取备注。
+
 ## 10. 发布的事实
 
 | 事实 | 主要消费者 |
