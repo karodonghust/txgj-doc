@@ -27,6 +27,7 @@
 | `PORTAL_SECRET_PEPPER` | 家长门户访问码 |
 | `PASSWORD_RESET_HMAC_KEY` | 忘记密码的限流记录（至少 32 字节） |
 | `TIANXING_DUPLICATE_WARNING_SECRET` | 重复学生提示 |
+| `CRAWLER_CONFIG_TOKEN` | 同机爬虫向 ERP 读取大模型设置（至少 32 字节；爬虫 `.env` 填同一个值） |
 | 数据库密码 | Docker PostgreSQL 的应用账号 `tianxing_app` |
 
 ## 3. 其他服务器配置
@@ -53,6 +54,7 @@
 | 数据库每日备份到 OSS 香港，以及一次恢复演练 | Codex | 同上 |
 | 第一个 Founder 账号的创建步骤 | Codex | 同上 |
 | 学校目录数据导入生产库 | Codex | 同上；需确认使用哪一批已验证快照 |
+| 爬虫部署到同一台服务器，反向代理拒绝外部访问 `/api/v1/internal/` | Codex | 同上 |
 | 上线冒烟测试：登录、忘记密码、建学生、建案件、上传、扫描、下载、家长门户 | Codex 实测，Claude 写清单 | 部署后 |
 | 现有学生、案件等业务数据导入 | — | 2026-12-04 项目负责人决定上线不导入，生产库从空开始（学校目录除外） |
 | 两步验证 | — | 上线后 |

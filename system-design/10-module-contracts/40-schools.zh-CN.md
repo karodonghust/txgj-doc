@@ -160,6 +160,35 @@ Cases 创建 SchoolTarget 时取得 `SchoolReferencePin`：schoolId、snapshotId
 - 审计：新增、修改、置顶、取消置顶、删除各写一条，记录操作人、学校、备注 id 和动作，不记录正文。
 - 门户、外包任务视图、导出和通知不得读取备注。
 
+### 9.2 爬虫大模型设置（BR-051 v74）
+
+设置由 Schools 模块拥有，每个 organization 一条（例如 `schools_crawler_llm_settings`），RLS 隔离。API Key 用现有邮件设置的加密组件和主密钥保存，关联数据（AAD）使用独立用途标识，与 Resend Key 不能互换解密；数据库、日志、审计和任何对外返回都不出现明文。
+
+| 接口 | 请求 | 返回与规则 |
+| --- | --- | --- |
+| `GET /api/v1/school-crawler/llm-settings` | — | `{ configured, enabled, provider, base_url, api_key_last4, model, review_model, reasoning_effort, timeout_seconds, max_output_tokens, usage_policy, record_version, updated_at, updated_by_display_name }`；未设置时 `configured: false`，其余为 null |
+| `PUT /api/v1/school-crawler/llm-settings` | 上述可写字段，加 `api_key`（首次必填；之后 null 表示不变）和 `expected_record_version`（首次为 null），需 `Idempotency-Key` | `{ settings_id, record_version }`；校验失败 `VALIDATION_FAILED`；版本不符 `STALE_VERSION` |
+| `POST /api/v1/school-crawler/llm-settings/test` | 与 PUT 相同字段，`api_key` 为 null 时用已保存的 Key | `{ ok, code, latency_ms }`；`code` 为 `OK`、`AUTH_FAILED`、`UNREACHABLE`、`MODEL_NOT_FOUND`、`TIMEOUT`、`UNEXPECTED_RESPONSE` 之一；不保存；每个用户每分钟最多 6 次，超出返回 429 |
+| `GET /api/v1/internal/school-crawler/llm-config` | `Authorization: Bearer <CRAWLER_CONFIG_TOKEN>` | 爬虫格式的设置（字段名与爬虫 `llm_config.json` 一致，另含 `api_key`）；`Cache-Control: no-store`；未设置返回 404；令牌错误返回 401 |
+
+字段约束：
+
+- `provider`：`openai`（OpenAI 兼容接口，走 Responses 接口）或 `anthropic`。
+- `base_url`：https，最长 200 字符，不含用户名密码、查询串和片段。
+- `model`、`review_model`：`^[A-Za-z0-9._:/-]{1,100}$`。
+- `reasoning_effort`：`none`、`low`、`medium`、`high`、`xhigh`、`max` 之一，可为 null。
+- `timeout_seconds`：10–600。`max_output_tokens`：256–64000。
+- `usage_policy`：`{ bootstrap_enabled, repair_enabled, scheduled_crawl_enabled, max_bootstraps_per_run（0–100）, max_repairs_per_run（0–100）, min_days_between_repairs（0–90） }`。
+- `api_key`：去首尾空白后 8–512 个可见 ASCII 字符。
+
+规则：
+
+- 权限：三个面向用户的接口只限 Founder，使用新能力 `school_crawler.settings.manage`；界面「管理」菜单按此能力显示「爬蟲 AI 設定」。
+- 审计：保存写一条 `schools.crawler_llm_settings.update`，记录操作人和改动的字段名（Key 只记「已更换」），不记录值；测试连线不写审计。
+- 测试连线防止被当作探测内网的工具：解析主机后拒绝回环、私有、链路本地和元数据地址；只跟随同主机的跳转；超时取 `timeout_seconds` 与 20 秒的较小值。
+- 内部接口：令牌 `CRAWLER_CONFIG_TOKEN` 在服务器上随机生成（至少 32 字节），比较时用常量时间；反向代理对外拒绝 `/api/v1/internal/` 下所有路径；返回内容不写日志。
+- 爬虫侧：每次运行开始读取一次，超时 5 秒；读取失败或 404 时使用本机 `config/llm_config.json` 和 `.env`，并在 `logs/llm_calls.jsonl` 记一条不含 Key 的警告；运行中不重读。爬虫只改设置来源，抓取、修复、启用逻辑不变。
+
 ## 10. 发布的事实
 
 | 事实 | 主要消费者 |
