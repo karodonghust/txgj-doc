@@ -50,3 +50,19 @@
 3. **学生软删除时间约束。** tests/integration/trial-document-transfer-assertions.ts 第 101–103 行在同一更新内分别读取两次时钟。迁移 039 要求更新时间不早于删除时间。此次在独立 PostgreSQL 17 临时表中保留相同列顺序、时钟表达式和约束，1000 次更新出现 21 次约束拒绝。业务仓储 postgresql-deletion-review-repository.ts 第 661 行使用统一时间表达式。本次基线实装成功，复现的是夹具的时间竞争；历史首次失败的具体两次时间值未能确认。建议后续只改夹具，在一次更新中取同一时间。
 
 **not_run**：Admin 无权或缺密钥的实际业务写入、真实 OSS 上传扫描、线上部署、云端验证、worker 镜像与增量安装工具。未修改迁移、构建脚本或部署配置。package.json 的 prebuild 含既有条件迁移脚本；本次使用隔离的本机生产构建，未验证 main 合并触发的远端构建、部署及其数据库配置。
+
+## 续票 · Advisor 与 Founder 生产模式验收
+
+**status = partial。** 应用 e190897 与原报告 d985bb4 已推送。独立数据库只建两名测试员工。Advisor 创建学生和主要监护人成功，首次缺少重复资料提示所需的服务器密钥，加入临时密钥后通过。Founder 在独立库保存一次虚拟配置，未点测试连线，使用时段约为香港时间 15:43 至 15:45，并已登出。
+
+|操作|结果|截图|
+|---|---|---|
+|新建学生|成功，详情显示学生与主要监护人|[详情](production-mode-unblock.2026-12-07/followup/step1.png)|
+|新建案件|选项接口 200，可选择刚建的学生和当前顾问。提交 POST /api/v1/cases 返回 503 SERVICE_UNAVAILABLE，数据库案件数 0。底层原因未确认|[提交结果](production-mode-unblock.2026-12-07/followup/step2.png)|
+|上传文件|可进入文件目录，缺案件，未上传|[文件目录](production-mode-unblock.2026-12-07/followup/step3.png)|
+|签发家长密钥|缺案件，未签发。占位地址仅验证拒绝画面|[访问权](production-mode-unblock.2026-12-07/followup/step4.png)|
+|家长登录|公开入口可用，缺密钥，未登录|[家长入口](production-mode-unblock.2026-12-07/followup/step5.png)|
+|新建任务|无可关联案件，任务清单同时显示服务暂时不可用，未创建|[任务](production-mode-unblock.2026-12-07/followup/step6.png)|
+|保存爬虫 AI 设置|确认保存后回到阅读态，显示合成 Founder 修改时间|[保存结果](production-mode-unblock.2026-12-07/followup/step7.png)|
+
+相邻测试使用 Node 的 react-server 条件，串行执行原文件清单。起点 dad7f2b 在应用主工作目录实跑 29 文件，83 通过、5 失败、9 跳过。修后 e190897 上票实跑 30 文件，107 通过、4 失败、9 跳过。起点缺本票新增的运行时专项文件，计费测试也是旧版。按名称核对，建案 HTTP、学生搜索 HTTP、文件扫描依赖预检、任务浏览器详情四项在起点均失败，失败步骤一致。起点额外复现一次性基线测试的学生软删除时间约束，堆栈指向 trial-document-transfer-assertions.ts 第 101 行。临时工作树的初跑另有数据库预检失败，以上统计采用主工作目录复跑。
