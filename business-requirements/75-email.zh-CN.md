@@ -40,6 +40,30 @@ Student 的外部业务通知。
 - 配置变更必须记录操作组织、操作人和追加式审计，但审计内容不得包含 API Key。
 - 运行环境仍需持有独立的服务端加密主密钥；该主密钥不是 Resend API Key，不能通过业务页面读取或设置。
 
+### 2026-12-08 已确认补充：发送测试邮件（v75）
+
+项目负责人 2026-12-08 提出：邮件设置保存后无法确认是否连通。以下规则由顾问方代为决定，试运行后可调整。
+
+- E1 邮件设置页在已配置状态下提供「發送測試郵件」，使用已保存的 API Key 和发件人资料，不需要重新输入 Key。权限与保存邮件设置相同（`email.settings.manage`）。
+- E2 收件人固定为当前操作人自己的登录邮箱，页面不提供收件人输入框，避免被用来向任意地址发信。
+- E3 测试邮件使用系统固定的中文主题和正文，说明这是一封测试邮件，不含任何链接或业务数据。
+- E4 结果当场显示：已发出（含 Resend 返回的耗时）、API Key 无效、发信域名未验证或发件地址不被允许、无法连接 Resend、超时、未知回应、尚未配置、当前环境未启用真实发信。只有「已发出」表示 Resend 已接受；是否进入收件箱，请到邮箱查看。
+- E5 每个组织每分钟最多 3 次，超出时提示稍后再试。
+- E6 每次测试写审计（操作人、结果代码、时间），不记录 API Key 和收件地址全文。
+
+接口（Notifications/Email 模块）：
+
+| 项目 | 约定 |
+| --- | --- |
+| 路径 | `POST /api/v1/email/settings/test`，无请求体，需要 `Idempotency-Key` 以外的常规写请求校验（同源、会话） |
+| 响应 200 | `{ "ok": boolean, "code": "OK" \| "AUTH_FAILED" \| "SENDER_REJECTED" \| "UNREACHABLE" \| "TIMEOUT" \| "UNEXPECTED_RESPONSE" \| "NOT_CONFIGURED" \| "TRANSPORT_DISABLED", "latency_ms": number \| null, "recipient_masked": string \| null }` |
+| `recipient_masked` | 收件地址遮盖后形式，如 `d***@example.com` |
+| 403 | 无 `email.settings.manage` |
+| 429 | 超出 E5 频率 |
+| `TRANSPORT_DISABLED` | `EMAIL_TRANSPORT` 不是 `resend`（开发、测试环境的假传输），不得显示为成功 |
+| 错误映射 | Resend 401/403 → `AUTH_FAILED`；422 且与发件域名或地址有关 → `SENDER_REJECTED`；网络错误 → `UNREACHABLE`；超过 10 秒 → `TIMEOUT` |
+| 审计 | `email.settings.test`，资源类型 `email_settings`，载荷只含 `code` |
+
 ### 邮件模板管理
 
 - 只有当前具有 `Admin` 基础角色的内部用户可以查看和修改本组织的邮件模板；仅有 `Founder` 角色不自动获得该权限。
