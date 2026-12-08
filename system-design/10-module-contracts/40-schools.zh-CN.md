@@ -189,6 +189,18 @@ Cases 创建 SchoolTarget 时取得 `SchoolReferencePin`：schoolId、snapshotId
 - 内部接口：令牌 `CRAWLER_CONFIG_TOKEN` 在服务器上随机生成（至少 32 字节），比较时用常量时间；反向代理对外拒绝 `/api/v1/internal/` 下所有路径；返回内容不写日志。
 - 爬虫侧：每次运行开始读取一次，超时 5 秒；读取失败或 404 时使用本机 `config/llm_config.json` 和 `.env`，并在 `logs/llm_calls.jsonl` 记一条不含 Key 的警告；运行中不重读。爬虫只改设置来源，抓取、修复、启用逻辑不变。
 
+### 9.3 爬虫同步与招生资料（BR-051 v76）
+
+| 接口 | 约定 |
+| --- | --- |
+| `POST /api/v1/internal/school-crawler/schools` | 学校基本资料同步。Bearer `CRAWLER_CONFIG_TOKEN`，每批最多 100 所；规则见 BR-051 v76 P2；每批审计 `schools.directory.crawler_sync` |
+| `POST /api/v1/internal/school-crawler/admissions` | 招生资料同步。请求 `{ crawl_id, checked_at, schools: [{ edb_number, admissions: [...] }] }`，每批最多 100 所；找不到学校时只拒收该校；只接受 http(s) 链接；按 `(school_id, crawl_id, admission_type, source_url)` 保证重复提交结果不变；每批审计 `schools.directory.admissions_sync` |
+| `GET /api/v1/school-directory/{schoolId}/admissions` | 权限 `school_directory.manage`。返回 `{ admissions: [...] }`，只含该校最近一次有记录的 `crawl_id`；学校不存在返回 404 |
+
+招生记录字段：`id`、`admission_type`（`s1_admission`/`transfer`/`general_admission`/`special_school`/`unknown`）、`source_url`、`form_links`（`[{label,url}]`）、`application_open`、`submission_deadline`、`application_period`、`exam_date`、`interview_date`、`second_interview_date`、`result_notification_date`、`published_date`、`application_method`、`required_materials`（均为原文或 `null`）、`confidence`（`high`/`medium`/`low`/`null`）、`review_status`（`auto_selected`/`needs_review`）、`checked_at`。表为 `schools_directory_admissions`（迁移 087），RLS 与其他目录表一致，只追加，不提供修改接口。
+
+内部同步接口只允许本机访问，反向代理拒绝外部访问 `/api/v1/internal/`（上线检查清单 §4）。
+
 ## 10. 发布的事实
 
 | 事实 | 主要消费者 |
