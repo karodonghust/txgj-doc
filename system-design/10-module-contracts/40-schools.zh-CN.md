@@ -197,7 +197,7 @@ Cases 创建 SchoolTarget 时取得 `SchoolReferencePin`：schoolId、snapshotId
 | `POST /api/v1/internal/school-crawler/admissions` | 招生资料同步。请求 `{ crawl_id, checked_at, schools: [{ edb_number, admissions: [...] }] }`，每批最多 100 所；找不到学校时只拒收该校；只接受 http(s) 链接；按 `(school_id, crawl_id, admission_type, source_url)` 保证重复提交结果不变；每批审计 `schools.directory.admissions_sync` |
 | `GET /api/v1/school-directory/{schoolId}/admissions` | 权限 `school_directory.manage`。返回 `{ admissions: [...] }`，只含该校最近一次有记录的 `crawl_id`；学校不存在返回 404 |
 
-招生记录字段：`id`、`admission_type`（`s1_admission`/`transfer`/`general_admission`/`special_school`/`unknown`）、`source_url`、`form_links`（`[{label,url}]`）、`application_open`、`submission_deadline`、`application_period`、`exam_date`、`interview_date`、`second_interview_date`、`result_notification_date`、`published_date`、`application_method`、`required_materials`（均为原文或 `null`）、`confidence`（`high`/`medium`/`low`/`null`）、`review_status`（`auto_selected`/`needs_review`）、`checked_at`。表为 `schools_directory_admissions`（迁移 087），RLS 与其他目录表一致，只追加，不提供修改接口。
+招生记录字段：`id`、`admission_type`（`s1_admission`/`transfer`/`general_admission`/`special_school`/`unknown`）、`source_url`、`form_links`（`[{label,url}]`）、`application_open`、`submission_deadline`、`application_period`、`exam_date`、`interview_date`、`second_interview_date`、`result_notification_date`、`published_date`、`application_method`、`required_materials`（均为原文或 `null`）、`confidence`（`high`/`medium`/`low`/`null`）、`review_status`（`auto_selected`/`needs_review`）、`checked_at`。表为 `schools_directory_admissions`（迁移 088），RLS 与其他目录表一致，只追加，不提供修改接口。
 
 内部同步接口只允许本机访问，反向代理拒绝外部访问 `/api/v1/internal/`（上线检查清单 §4）。
 
